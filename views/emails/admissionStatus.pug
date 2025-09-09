@@ -1,0 +1,28 @@
+extends base
+
+block content
+  p We are writing to inform you about the status of your admission application.
+  
+  p 
+    strong Application Status: 
+    span(style=`color: ${status === 'accepted' ? 'green' : status === 'rejected' ? 'red' : 'orange'}`)
+      | #{status.toUpperCase()}
+  
+  if status === 'accepted'
+    p Congratulations! We are pleased to inform you that your application has been accepted.
+    p Please log in to your account to view the admission letter and complete the next steps.
+    a.button(href=`${FRONTEND_URL}/dashboard/admissions`, target='_blank') View Admission
+    
+  else if status === 'rejected'
+    p We regret to inform you that your application has not been successful at this time.
+    p If you have any questions about this decision, please contact our admissions office.
+    
+  else
+    p Your application is currently being reviewed by our admissions team.
+    p We will notify you as soon as there are any updates.
+  
+  p If you have any questions, please don't hesitate to contact our admissions office.
+  
+  p Best regards,
+  p The Admissions Team
+  p Girls Model School

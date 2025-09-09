@@ -1,0 +1,16 @@
+extends base
+
+block content
+  p Welcome to Girls Model School! We're excited to have you on board.
+  p Your account has been successfully created. You can now log in using your credentials.
+  
+  if url
+    p To get started, please verify your email address by clicking the button below:
+    a.button(href=url, target='_blank') Verify Email
+    
+    p If the button doesn't work, you can copy and paste this link into your browser:
+    p= url
+    
+  p If you have any questions or need assistance, feel free to contact our support team.
+  p Best regards,
+  p The Girls Model School Team

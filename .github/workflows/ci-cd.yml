@@ -1,0 +1,81 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    services:
+      mongodb:
+        image: mongo:5.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongo --eval 'db.serverStatus().ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.x'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NODE_ENV: test
+      
+      - name: Run tests
+        run: npm test
+        env:
+          NODE_ENV: test
+          JWT_SECRET: test-secret
+          MONGODB_URI: mongodb://localhost:27017/testdb
+          JWT_EXPIRE: 1d
+          JWT_COOKIE_EXPIRE: 30
+          FILE_UPLOAD_PATH: /tmp/test-uploads
+  
+  deploy:
+    name: Deploy to Production
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.x'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci --production
+      
+      - name: Deploy to production
+        # Replace this with your actual deployment steps
+        # For example, deploying to Heroku, AWS, or another hosting service
+        run: |
+          echo "Deploying to production..."
+          # Add your deployment commands here
+          # Example for Heroku:
+          # git push https://heroku:${{ secrets.HEROKU_API_KEY }}@git.heroku.com/${{ secrets.HEROKU_APP_NAME }}.git HEAD:main
+        env:
+          NODE_ENV: production
+          # Add your production environment variables here
+          # or reference them from GitHub Secrets
+          # EXAMPLE_SECRET: ${{ secrets.EXAMPLE_SECRET }}
